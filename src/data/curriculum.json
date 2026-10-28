@@ -1,0 +1,1278 @@
+{
+  "subjects": [
+    {
+      "id": "mathematics",
+      "name": "Mathematics",
+      "shortName": "Maths",
+      "classLevel": "Class 8 – 10",
+      "icon": "Sigma",
+      "accentColor": "#4F46E5",
+      "description": "Master arithmetic, algebra, geometric theorems, exponents, and interest calculations.",
+      "referenceType": "formula",
+      "chapters": [
+        {
+          "id": "commercial-math",
+          "name": "Commercial Mathematics",
+          "description": "Financial computations, compounding, depreciation, and comparisons.",
+          "topics": [
+            {
+              "id": "compounding-interest",
+              "name": "Compounding Interest",
+              "summary": "Calculate compound amount, interest accrued, conversion periods, and asset depreciation rates.",
+              "subtopics": [
+                {
+                  "id": "ci-amount",
+                  "name": "Compound Amount",
+                  "formula": "A = P\\left(1 + \\frac{R}{100}\\right)^n",
+                  "variables": [
+                    { "sym": "A", "desc": "Final accumulated Amount after n periods" },
+                    { "sym": "P", "desc": "Principal amount (initial capital)" },
+                    { "sym": "R", "desc": "Annual interest rate (%)" },
+                    { "sym": "n", "desc": "Number of compounding periods (years)" }
+                  ],
+                  "takeaways": [
+                    "Interest compounds on both the principal and previously accumulated interest.",
+                    "Compound growth is exponential compared to linear simple interest growth.",
+                    "Amount (A) includes the original principal plus total interest earned."
+                  ]
+                },
+                {
+                  "id": "ci-interest",
+                  "name": "Compound Interest (CI)",
+                  "formula": "CI = A - P = P\\left[\\left(1 + \\frac{R}{100}\\right)^n - 1\\right]",
+                  "variables": [
+                    { "sym": "CI", "desc": "Total Compound Interest accrued" },
+                    { "sym": "A", "desc": "Total accumulated Amount" },
+                    { "sym": "P", "desc": "Original Principal" }
+                  ],
+                  "takeaways": [
+                    "CI equals total Amount minus original Principal: CI = A - P.",
+                    "In the first compounding cycle, Simple Interest and Compound Interest are identical."
+                  ]
+                },
+                {
+                  "id": "ci-half-yearly",
+                  "name": "Half-Yearly Compounding",
+                  "formula": "A = P\\left(1 + \\frac{R}{200}\\right)^{2n}",
+                  "variables": [
+                    { "sym": "R/2", "desc": "Half-yearly nominal interest rate" },
+                    { "sym": "2n", "desc": "Total half-year periods (n × 2)" },
+                    { "sym": "P", "desc": "Principal amount" }
+                  ],
+                  "takeaways": [
+                    "Compounding semi-annually halves the annual rate (R/2) and doubles time periods (2n).",
+                    "More frequent compounding intervals always produce higher effective yields."
+                  ]
+                },
+                {
+                  "id": "ci-depreciation",
+                  "name": "Depreciation & Value Decay",
+                  "formula": "V = V_0\\left(1 - \\frac{R}{100}\\right)^n",
+                  "variables": [
+                    { "sym": "V", "desc": "Depreciated asset value after n years" },
+                    { "sym": "V₀", "desc": "Initial purchase value / starting quantity" },
+                    { "sym": "R", "desc": "Annual depreciation percentage rate" },
+                    { "sym": "n", "desc": "Time elapsed in years" }
+                  ],
+                  "takeaways": [
+                    "Depreciation uses a negative rate term (- R/100) to account for wear and tear.",
+                    "Commonly applied to machinery, motor vehicles, and physical equipment valuation."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the intuition behind compound interest with a real-life ₹10,000 example.",
+                "Step-by-step example: calculate CI compounded half-yearly for ₹20,000 at 10% for 2 years.",
+                "Show formula meaning: break down each variable in A = P(1 + R/100)^n.",
+                "Give me a practice problem on compound interest with annual compounding."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "ci-p1",
+                  "type": "mcq",
+                  "question": "What is the compound amount on a principal of ₹8,000 for 2 years at 5% per annum compounded annually?",
+                  "options": ["₹8,820", "₹8,800", "₹8,400", "₹9,200"],
+                  "correctAnswer": "₹8,820",
+                  "explanation": "Using A = P(1 + R/100)^n = 8000 * (1 + 5/100)^2 = 8000 * (1.05)^2 = 8000 * 1.1025 = ₹8,820.",
+                  "hints": [
+                    "Substitute P = 8000, R = 5, n = 2 into the standard compound amount formula.",
+                    "Calculate (1 + 0.05)^2 = 1.1025 and multiply by ₹8,000."
+                  ]
+                },
+                {
+                  "id": "ci-p2",
+                  "type": "short-answer",
+                  "question": "If ₹10,000 is invested at 10% per annum for 1 year compounded half-yearly, calculate the total interest (CI) earned in Rupees.",
+                  "correctAnswer": "₹1,025",
+                  "explanation": "Half-yearly rate R/2 = 5%, periods = 2. A = 10000 * (1.05)^2 = ₹11,025. CI = A - P = ₹11,025 - ₹10,000 = ₹1,025.",
+                  "hints": [
+                    "Remember to divide the rate by 2 (5%) and multiply the year by 2 (2 periods).",
+                    "Amount = 10000 * 1.05 * 1.05."
+                  ]
+                },
+                {
+                  "id": "ci-p3",
+                  "type": "true-false",
+                  "question": "For the first year with annual compounding, Simple Interest and Compound Interest are identical.",
+                  "options": ["True", "False"],
+                  "correctAnswer": "True",
+                  "explanation": "Because interest has not yet accumulated on any previous interest cycle, SI and CI match exactly in year 1.",
+                  "hints": ["Consider whether any accumulated interest exists before the end of the first period."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "ci-q1",
+                  "question": "Which formula gives the Compound Amount compounded annually?",
+                  "options": [
+                    "A = P(1 + R/100)^n",
+                    "A = P(1 + nR/100)",
+                    "A = P(1 + R/200)^n",
+                    "A = P + (P * R * n)/100"
+                  ],
+                  "correctAnswer": "A = P(1 + R/100)^n",
+                  "explanation": "The standard compound interest formula applies the compounding factor (1 + R/100) exponentially over n periods."
+                },
+                {
+                  "id": "ci-q2",
+                  "question": "If compounding occurs semi-annually, what adjustments are made to the annual rate R and time period n?",
+                  "options": [
+                    "Rate becomes R/2 and periods become 2n",
+                    "Rate becomes 2R and periods become n/2",
+                    "Rate becomes R/4 and periods become 4n",
+                    "Rate remains R and periods become 2n"
+                  ],
+                  "correctAnswer": "Rate becomes R/2 and periods become 2n",
+                  "explanation": "Each half year takes half the annual interest rate, and there are twice as many conversion periods in n years."
+                },
+                {
+                  "id": "ci-q3",
+                  "question": "What is the difference between CI and SI for 2 years on principal P at rate R%?",
+                  "options": [
+                    "P(R / 100)^2",
+                    "P(R / 100)",
+                    "2P(R / 100)",
+                    "P(R / 200)^2"
+                  ],
+                  "correctAnswer": "P(R / 100)^2",
+                  "explanation": "The difference between CI and SI for exactly 2 years is always P * (R/100)^2."
+                },
+                {
+                  "id": "ci-q4",
+                  "question": "A machine bought for ₹50,000 depreciates at 10% per year. What is its value after 1 year?",
+                  "options": ["₹45,000", "₹40,000", "₹48,000", "₹55,000"],
+                  "correctAnswer": "₹45,000",
+                  "explanation": "V = 50,000 * (1 - 10/100) = 50,000 * 0.9 = ₹45,000."
+                },
+                {
+                  "id": "ci-q5",
+                  "question": "True or False: More frequent compounding intervals (e.g. quarterly vs annual) yield higher total interest for the same nominal rate.",
+                  "options": ["True", "False"],
+                  "correctAnswer": "True",
+                  "explanation": "Interest gets added to principal earlier, giving extra interest on interest sooner."
+                }
+              ]
+            },
+            {
+              "id": "direct-inverse-proportions",
+              "name": "Direct and Inverse Proportions",
+              "summary": "Understand varying quantities, direct proportionality ratios, and inverse product constants.",
+              "subtopics": [
+                {
+                  "id": "prop-direct",
+                  "name": "Direct Proportion",
+                  "formula": "\\frac{x_1}{y_1} = \\frac{x_2}{y_2} = k",
+                  "variables": [
+                    { "sym": "x, y", "desc": "Directly proportional quantities" },
+                    { "sym": "k", "desc": "Constant of proportionality" }
+                  ],
+                  "takeaways": [
+                    "In direct proportion, as one quantity increases, the other increases at the same constant ratio.",
+                    "The ratio x/y remains invariant."
+                  ]
+                },
+                {
+                  "id": "prop-inverse",
+                  "name": "Inverse Proportion",
+                  "formula": "x_1 \\cdot y_1 = x_2 \\cdot y_2 = k",
+                  "variables": [
+                    { "sym": "x, y", "desc": "Inversely proportional quantities" },
+                    { "sym": "k", "desc": "Constant product" }
+                  ],
+                  "takeaways": [
+                    "In inverse proportion, when one variable increases, the other decreases proportionally.",
+                    "The product x * y remains constant (e.g., speed * time = distance)."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain how to tell whether a problem involves direct or inverse proportion.",
+                "Step-by-step example: 12 workers build a wall in 8 days. How long will 16 workers take?",
+                "Show formula meaning: explain x1/y1 = x2/y2 vs x1*y1 = x2*y2.",
+                "Give me a practice problem on direct and inverse proportions."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "dip-p1",
+                  "type": "mcq",
+                  "question": "If 15 pens cost ₹75, what is the cost of 24 pens?",
+                  "options": ["₹120", "₹110", "₹130", "₹100"],
+                  "correctAnswer": "₹120",
+                  "explanation": "Direct proportion: 75/15 = ₹5 per pen. For 24 pens, cost = 24 * 5 = ₹120.",
+                  "hints": ["Find unit cost by dividing ₹75 by 15.", "Multiply unit cost by 24."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "dip-q1",
+                  "question": "Which relationship represents inverse variation between variables x and y?",
+                  "options": ["x * y = constant", "x / y = constant", "x + y = constant", "x - y = constant"],
+                  "correctAnswer": "x * y = constant",
+                  "explanation": "In an inverse variation, the product of the two variables remains constant."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "algebra",
+          "name": "Algebra & Equations",
+          "description": "Polynomials, algebraic identities, expansions, and linear equations in one variable.",
+          "topics": [
+            {
+              "id": "algebra-basics",
+              "name": "Algebra Basics",
+              "summary": "Standard algebraic identities, product expansions, and polynomial factorizations.",
+              "subtopics": [
+                {
+                  "id": "alg-id-1",
+                  "name": "Square of Sum (a + b)²",
+                  "formula": "(a + b)^2 = a^2 + 2ab + b^2",
+                  "variables": [
+                    { "sym": "a, b", "desc": "First and second algebraic expressions" },
+                    { "sym": "2ab", "desc": "Cross-product term" }
+                  ],
+                  "takeaways": [
+                    "(a + b)² is NOT equal to a² + b²; always include the middle term 2ab.",
+                    "Example: (x + 3)² = x² + 6x + 9."
+                  ]
+                },
+                {
+                  "id": "alg-id-2",
+                  "name": "Square of Difference (a - b)²",
+                  "formula": "(a - b)^2 = a^2 - 2ab + b^2",
+                  "variables": [
+                    { "sym": "a, b", "desc": "First and second algebraic expressions" },
+                    { "sym": "-2ab", "desc": "Subtracted cross-product term" }
+                  ],
+                  "takeaways": [
+                    "Notice the negative sign appears ONLY on the middle term: -2ab.",
+                    "The last term (+b²) remains strictly positive."
+                  ]
+                },
+                {
+                  "id": "alg-id-3",
+                  "name": "Difference of Two Squares",
+                  "formula": "a^2 - b^2 = (a - b)(a + b)",
+                  "variables": [
+                    { "sym": "a^2, b^2", "desc": "Perfect square terms" },
+                    { "sym": "(a - b)(a + b)", "desc": "Conjugate linear factors" }
+                  ],
+                  "takeaways": [
+                    "Crucial identity for rapid mental math and expression factoring.",
+                    "Example: 105² - 95² = (105 - 95)(105 + 95) = 10 * 200 = 2,000."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain why (a + b)² has the extra +2ab term geometrically.",
+                "Step-by-step example: expand (2x + 5y)² using the identity.",
+                "Show formula meaning: how to use a² - b² = (a - b)(a + b) for fast calculations.",
+                "Give me a practice problem on expanding algebraic identities."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "alg-p1",
+                  "type": "mcq",
+                  "question": "Expand (3x + 4)^2:",
+                  "options": ["9x^2 + 24x + 16", "9x^2 + 12x + 16", "9x^2 + 16", "3x^2 + 24x + 16"],
+                  "correctAnswer": "9x^2 + 24x + 16",
+                  "explanation": "(3x)^2 + 2*(3x)*(4) + 4^2 = 9x^2 + 24x + 16.",
+                  "hints": ["Identify a = 3x and b = 4.", "Compute 2 * a * b = 2 * 3x * 4."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "alg-q1",
+                  "question": "What is the factored form of x^2 - 49?",
+                  "options": ["(x - 7)(x + 7)", "(x - 7)^2", "(x + 7)^2", "(x - 49)(x + 1)"],
+                  "correctAnswer": "(x - 7)(x + 7)",
+                  "explanation": "Apply difference of squares a^2 - b^2 with a = x and b = 7."
+                }
+              ]
+            },
+            {
+              "id": "linear-equations",
+              "name": "Linear Equations",
+              "summary": "Solve linear equations in one variable with variable transposition and parentheses expansion.",
+              "subtopics": [
+                {
+                  "id": "lin-eq-1",
+                  "name": "Standard Linear Form",
+                  "formula": "ax + b = c \\implies x = \\frac{c - b}{a}",
+                  "variables": [
+                    { "sym": "a", "desc": "Coefficient of variable (a ≠ 0)" },
+                    { "sym": "b, c", "desc": "Constant numbers" },
+                    { "sym": "x", "desc": "Unknown variable" }
+                  ],
+                  "takeaways": [
+                    "Transpose terms with opposite signs when crossing the equal mark.",
+                    "Maintain equation equilibrium by applying identical operations to both sides."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the golden rule of balancing equations when transposing terms.",
+                "Step-by-step example: solve 5x - 7 = 3x + 11.",
+                "Show formula meaning: explain how ax + b = c isolates x.",
+                "Give me a word problem that translates into a linear equation."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "lin-p1",
+                  "type": "mcq",
+                  "question": "Solve for x: 4x - 9 = 15",
+                  "options": ["x = 6", "x = 4", "x = 8", "x = 5"],
+                  "correctAnswer": "x = 6",
+                  "explanation": "4x = 15 + 9 = 24. x = 24 / 4 = 6.",
+                  "hints": ["Add 9 to both sides first.", "Divide both sides by 4."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "lin-q1",
+                  "question": "If 3(x - 2) = 18, what is the value of x?",
+                  "options": ["x = 8", "x = 6", "x = 7", "x = 9"],
+                  "correctAnswer": "x = 8",
+                  "explanation": "Divide by 3: x - 2 = 6, then add 2: x = 8."
+                }
+              ]
+            },
+            {
+              "id": "exponents-and-powers",
+              "name": "Exponents and Powers",
+              "summary": "Rules of indices, negative powers, scientific standard form, and exponent product laws.",
+              "subtopics": [
+                {
+                  "id": "exp-laws",
+                  "name": "Laws of Indices",
+                  "formula": "a^m \\cdot a^n = a^{m+n}, \\quad \\frac{a^m}{a^n} = a^{m-n}, \\quad (a^m)^n = a^{mn}",
+                  "variables": [
+                    { "sym": "a", "desc": "Base (non-zero)" },
+                    { "sym": "m, n", "desc": "Exponents / powers" }
+                  ],
+                  "takeaways": [
+                    "Multiply powers with matching base: add the exponents.",
+                    "Divide powers with matching base: subtract the exponents.",
+                    "Any non-zero base raised to power 0 equals 1: a^0 = 1."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain why any number to the power 0 equals 1.",
+                "Step-by-step example: simplify (2^3 * 2^5) / 2^4.",
+                "Show formula meaning: explain negative exponent a^(-n) = 1 / a^n.",
+                "Give me a practice problem on powers with negative indices."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "exp-p1",
+                  "type": "mcq",
+                  "question": "What is the value of 5^(-2)?",
+                  "options": ["1/25", "-25", "1/10", "-10"],
+                  "correctAnswer": "1/25",
+                  "explanation": "5^(-2) = 1 / (5^2) = 1 / 25.",
+                  "hints": ["Negative power means reciprocal: a^(-n) = 1 / a^n."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "exp-q1",
+                  "question": "Simplify: (x^4)^3",
+                  "options": ["x^12", "x^7", "x^64", "x"],
+                  "correctAnswer": "x^12",
+                  "explanation": "Power of a power rule: multiply exponents: 4 * 3 = 12."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "geometry-and-numbers",
+          "name": "Geometry & Fractions",
+          "description": "Polygon angle sums, perimeter, surface areas, volumes, and fractional operations.",
+          "topics": [
+            {
+              "id": "geometry",
+              "name": "Geometry",
+              "summary": "Properties of quadrilaterals, interior angle sums, circles, and area calculations.",
+              "subtopics": [
+                {
+                  "id": "geom-poly",
+                  "name": "Polygon Angle Sum",
+                  "formula": "S = (n - 2) \\times 180^\\circ",
+                  "variables": [
+                    { "sym": "S", "desc": "Sum of all interior angles" },
+                    { "sym": "n", "desc": "Number of sides of polygon" }
+                  ],
+                  "takeaways": [
+                    "For a triangle (n=3), sum = 180°.",
+                    "For any quadrilateral (n=4), interior sum = 360°.",
+                    "Sum of exterior angles of ANY convex polygon is strictly 360°."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain why the sum of interior angles of an n-sided polygon is (n - 2) * 180°.",
+                "Step-by-step example: find the interior angle of a regular octagon.",
+                "Show formula meaning: explain area of trapezium A = 1/2 * (a + b) * h.",
+                "Give me a practice problem on angles in a quadrilateral."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "geo-p1",
+                  "type": "mcq",
+                  "question": "What is the sum of interior angles of a pentagon (5 sides)?",
+                  "options": ["540°", "360°", "720°", "450°"],
+                  "correctAnswer": "540°",
+                  "explanation": "S = (5 - 2) * 180° = 3 * 180° = 540°.",
+                  "hints": ["Use (n - 2) * 180° with n = 5."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "geo-q1",
+                  "question": "What is the sum of exterior angles of any regular polygon?",
+                  "options": ["360°", "180°", "540°", "Depends on number of sides"],
+                  "correctAnswer": "360°",
+                  "explanation": "The exterior angles of any convex polygon always sum to 360 degrees."
+                }
+              ]
+            },
+            {
+              "id": "fractions",
+              "name": "Fractions",
+              "summary": "Rational numbers, fraction arithmetic, reciprocal inversion, and mixed conversions.",
+              "subtopics": [
+                {
+                  "id": "frac-div",
+                  "name": "Fraction Division",
+                  "formula": "\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c} = \\frac{ad}{bc}",
+                  "variables": [
+                    { "sym": "a/b", "desc": "Dividend fraction" },
+                    { "sym": "c/d", "desc": "Divisor fraction (c ≠ 0)" },
+                    { "sym": "d/c", "desc": "Reciprocal of divisor" }
+                  ],
+                  "takeaways": [
+                    "To divide by a fraction, multiply by its reciprocal (invert and multiply).",
+                    "Always simplify to lowest terms by cancelling common prime factors."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain intuitively why dividing by a fraction means multiplying by its reciprocal.",
+                "Step-by-step example: solve 3/4 + 5/6 with common denominator.",
+                "Show formula meaning: explain how to cross-multiply fractions.",
+                "Give me a practice problem on fraction word problems."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "frac-p1",
+                  "type": "mcq",
+                  "question": "Evaluate 2/3 + 3/5:",
+                  "options": ["19/15", "5/8", "15/19", "1"],
+                  "correctAnswer": "19/15",
+                  "explanation": "LCM of 3 and 5 is 15. (10 + 9)/15 = 19/15 or 1 4/15.",
+                  "hints": ["Find common denominator 15."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "frac-q1",
+                  "question": "What is the reciprocal of -7/11?",
+                  "options": ["-11/7", "11/7", "7/11", "-7/11"],
+                  "correctAnswer": "-11/7",
+                  "explanation": "The reciprocal of a/b is b/a, keeping the negative sign: -11/7."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "physics",
+      "name": "Physics",
+      "shortName": "Physics",
+      "classLevel": "Class 9 – 11",
+      "icon": "Zap",
+      "accentColor": "#0284C7",
+      "description": "Understand kinematic equations, Newton's laws, energy transformations, and optics.",
+      "referenceType": "formula",
+      "chapters": [
+        {
+          "id": "mechanics",
+          "name": "Mechanics & Motion",
+          "description": "Kinematics equations, velocity, acceleration, Newton's laws, and momentum.",
+          "topics": [
+            {
+              "id": "kinematics",
+              "name": "Kinematics Equations",
+              "summary": "Motion under uniform acceleration in one dimension.",
+              "subtopics": [
+                {
+                  "id": "kin-eq-1",
+                  "name": "Velocity-Time Relation",
+                  "formula": "v = u + at",
+                  "variables": [
+                    { "sym": "v", "desc": "Final velocity (m/s)" },
+                    { "sym": "u", "desc": "Initial velocity (m/s)" },
+                    { "sym": "a", "desc": "Uniform acceleration (m/s²)" },
+                    { "sym": "t", "desc": "Time interval elapsed (s)" }
+                  ],
+                  "takeaways": [
+                    "Applies strictly when acceleration 'a' is constant.",
+                    "If starting from rest, u = 0, so v = at."
+                  ]
+                },
+                {
+                  "id": "kin-eq-2",
+                  "name": "Displacement-Time Relation",
+                  "formula": "s = ut + \\frac{1}{2}at^2",
+                  "variables": [
+                    { "sym": "s", "desc": "Displacement (m)" },
+                    { "sym": "u", "desc": "Initial velocity (m/s)" },
+                    { "sym": "a", "desc": "Acceleration (m/s²)" },
+                    { "sym": "t", "desc": "Time elapsed (s)" }
+                  ],
+                  "takeaways": [
+                    "Displacement grows quadratically with time when accelerating.",
+                    "Area under velocity-time graph represents displacement."
+                  ]
+                },
+                {
+                  "id": "kin-eq-3",
+                  "name": "Velocity-Displacement Relation",
+                  "formula": "v^2 = u^2 + 2as",
+                  "variables": [
+                    { "sym": "v", "desc": "Final velocity" },
+                    { "sym": "u", "desc": "Initial velocity" },
+                    { "sym": "a", "desc": "Acceleration" },
+                    { "sym": "s", "desc": "Displacement" }
+                  ],
+                  "takeaways": [
+                    "Independent of time; ideal when time elapsed is unknown.",
+                    "For free fall, a = g (approx 9.8 m/s²)."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the physical intuition behind v = u + at with a car accelerating.",
+                "Step-by-step example: calculate distance covered when a ball is dropped from a 45m tower.",
+                "Show formula meaning: break down v² = u² + 2as and where it comes from.",
+                "Give me a practice problem on kinematic equations."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "phy-p1",
+                  "type": "mcq",
+                  "question": "A vehicle starts from rest and accelerates uniformly at 2 m/s² for 5 seconds. What is its final velocity?",
+                  "options": ["10 m/s", "5 m/s", "20 m/s", "25 m/s"],
+                  "correctAnswer": "10 m/s",
+                  "explanation": "u = 0, a = 2 m/s², t = 5 s. v = u + at = 0 + 2*5 = 10 m/s.",
+                  "hints": ["Identify u = 0 (from rest).", "Use v = u + at."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "phy-q1",
+                  "question": "What is the SI unit of acceleration?",
+                  "options": ["m/s²", "m/s", "kg·m/s", "N/s"],
+                  "correctAnswer": "m/s²",
+                  "explanation": "Acceleration is rate of change of velocity: (m/s) / s = m/s²."
+                },
+                {
+                  "id": "phy-q2",
+                  "question": "If a stone dropped from rest hits the ground in 3 seconds (take g = 10 m/s²), how high was the cliff?",
+                  "options": ["45 m", "30 m", "90 m", "15 m"],
+                  "correctAnswer": "45 m",
+                  "explanation": "s = ut + 0.5 * a * t² = 0 + 0.5 * 10 * 9 = 45 m."
+                }
+              ]
+            },
+            {
+              "id": "newtons-laws",
+              "name": "Newton's Laws of Motion",
+              "summary": "Inertia, force-momentum relationship (F = ma), and action-reaction pairs.",
+              "subtopics": [
+                {
+                  "id": "newt-law-2",
+                  "name": "Second Law of Motion",
+                  "formula": "F = ma = \\frac{dp}{dt}",
+                  "variables": [
+                    { "sym": "F", "desc": "Net external force applied (Newtons, N)" },
+                    { "sym": "m", "desc": "Mass of object (kg)" },
+                    { "sym": "a", "desc": "Acceleration produced (m/s²)" },
+                    { "sym": "p", "desc": "Linear momentum: p = mv" }
+                  ],
+                  "takeaways": [
+                    "Net unbalanced force is required to produce acceleration.",
+                    "1 Newton is the force needed to accelerate 1 kg at 1 m/s²."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain Newton's third law and why action and reaction forces don't cancel each other.",
+                "Step-by-step example: calculate force needed to stop a 1200kg car moving at 20m/s in 4s.",
+                "Show formula meaning: explain how F = ma is derived from rate of change of momentum.",
+                "Give me a practice problem on Newton's laws."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "newt-p1",
+                  "type": "mcq",
+                  "question": "A force of 50 N acts on an object of mass 10 kg. What is the acceleration produced?",
+                  "options": ["5 m/s²", "500 m/s²", "0.2 m/s²", "50 m/s²"],
+                  "correctAnswer": "5 m/s²",
+                  "explanation": "F = ma => a = F / m = 50 / 10 = 5 m/s².",
+                  "hints": ["Rearrange F = ma to solve for a = F / m."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "newt-q1",
+                  "question": "Which physical quantity represents an object's resistance to a change in its state of motion?",
+                  "options": ["Inertia", "Velocity", "Acceleration", "Weight"],
+                  "correctAnswer": "Inertia",
+                  "explanation": "Inertia is the inherent tendency of an object to resist changes in its motion."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemistry",
+      "name": "Chemistry",
+      "shortName": "Chemistry",
+      "classLevel": "Class 9 – 11",
+      "icon": "FlaskConical",
+      "accentColor": "#059669",
+      "description": "Explore atomic structure, chemical reactions, periodic trends, and stoichiometry.",
+      "referenceType": "formula",
+      "chapters": [
+        {
+          "id": "atomic-structure",
+          "name": "Atomic Structure & Chemical Bonding",
+          "description": "Subatomic particles, Bohr model, valence electrons, and bonding types.",
+          "topics": [
+            {
+              "id": "mole-concept",
+              "name": "Mole Concept & Stoichiometry",
+              "summary": "Avogadro's number, molar mass calculations, and reacting mole ratios.",
+              "subtopics": [
+                {
+                  "id": "mole-calc",
+                  "name": "Number of Moles",
+                  "formula": "n = \\frac{m}{M} = \\frac{N}{N_A}",
+                  "variables": [
+                    { "sym": "n", "desc": "Amount of substance in moles (mol)" },
+                    { "sym": "m", "desc": "Given mass of substance (g)" },
+                    { "sym": "M", "desc": "Molar mass (g/mol)" },
+                    { "sym": "N", "desc": "Number of particles / molecules" },
+                    { "sym": "N_A", "desc": "Avogadro constant: 6.022 \\times 10^{23} \\text{ mol}^{-1}" }
+                  ],
+                  "takeaways": [
+                    "One mole contains exactly 6.022 * 10^23 entities.",
+                    "Molar mass in g/mol matches the relative atomic/molecular mass in atomic units."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the mole concept with an analogy like a 'chemist's dozen'.",
+                "Step-by-step example: calculate number of moles in 36 grams of pure water (H2O).",
+                "Show formula meaning: break down n = m / M = N / N_A.",
+                "Give me a stoichiometry practice problem on balancing chemical equations."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "chem-p1",
+                  "type": "mcq",
+                  "question": "What is the molar mass of Carbon Dioxide (CO2)? [Atomic masses: C = 12, O = 16]",
+                  "options": ["44 g/mol", "28 g/mol", "32 g/mol", "56 g/mol"],
+                  "correctAnswer": "44 g/mol",
+                  "explanation": "Molar mass = 12 + 2 * 16 = 12 + 32 = 44 g/mol.",
+                  "hints": ["Add the mass of 1 Carbon atom and 2 Oxygen atoms."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "chem-q1",
+                  "question": "What is the approximate value of Avogadro's constant?",
+                  "options": [
+                    "6.022 * 10^23 mol^-1",
+                    "6.022 * 10^-23 mol^-1",
+                    "3.0 * 10^8 m/s",
+                    "1.602 * 10^-19 C"
+                  ],
+                  "correctAnswer": "6.022 * 10^23 mol^-1",
+                  "explanation": "Avogadro's number is 6.022 * 10^23 particles per mole."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biology",
+      "name": "Biology",
+      "shortName": "Biology",
+      "classLevel": "Class 9 – 12",
+      "icon": "Dna",
+      "accentColor": "#10B981",
+      "description": "Investigate cell biology, human physiology, genetics, ecology, and evolutionary science.",
+      "referenceType": "terms",
+      "chapters": [
+        {
+          "id": "cellular-biology",
+          "name": "Cellular Biology & Genetics",
+          "description": "Cell organelles, mitosis vs meiosis, DNA structure, and Mendelian inheritance.",
+          "topics": [
+            {
+              "id": "cell-structure",
+              "name": "Cell Structure & Organelles",
+              "summary": "Prokaryotes vs eukaryotes, membrane transport, mitochondria, and nucleus function.",
+              "subtopics": [
+                {
+                  "id": "cell-organelles",
+                  "name": "Key Organelles & Functions",
+                  "terms": [
+                    { "term": "Mitochondria", "definition": "Powerhouse of the cell; site of aerobic cellular respiration generating ATP." },
+                    { "term": "Ribosome", "definition": "Cellular machine responsible for synthesizing polypeptide chains and proteins." },
+                    { "term": "Nucleus", "definition": "Membrane-bound control center housing genomic DNA and coordinating transcription." },
+                    { "term": "Endoplasmic Reticulum", "definition": "Network of membranous tubules; Rough ER has ribosomes for protein folding, Smooth ER synthesizes lipids." }
+                  ],
+                  "takeaways": [
+                    "Plant cells contain cell walls, chloroplasts, and large central vacuoles absent in animal cells.",
+                    "Plasma membranes are selectively permeable, governed by the fluid mosaic lipid bilayer."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the difference between prokaryotic and eukaryotic cells with key examples.",
+                "Step-by-step example: trace how a protein is synthesized and exported through the cell.",
+                "Explain key terms: what are the roles of lysosomes, Golgi apparatus, and mitochondria?",
+                "Give me a practice problem on cell organelles and microscope observations."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "bio-p1",
+                  "type": "mcq",
+                  "question": "Which organelle is responsible for cellular respiration and ATP energy production?",
+                  "options": ["Mitochondria", "Chloroplast", "Golgi apparatus", "Ribosome"],
+                  "correctAnswer": "Mitochondria",
+                  "explanation": "Mitochondria carry out the Krebs cycle and oxidative phosphorylation to generate ATP.",
+                  "hints": ["Often nicknamed the powerhouse of the cell."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "bio-q1",
+                  "question": "Which feature is found in plant cells but NOT in animal cells?",
+                  "options": ["Cellulose Cell Wall", "Mitochondria", "Cell Membrane", "Endoplasmic Reticulum"],
+                  "correctAnswer": "Cellulose Cell Wall",
+                  "explanation": "Plant cells possess a rigid outer cellulose wall for structural support."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer-science",
+      "name": "Computer Science",
+      "shortName": "CS",
+      "classLevel": "Secondary – Undergraduate",
+      "icon": "Code2",
+      "accentColor": "#6366F1",
+      "description": "Learn algorithms, Python syntax, asymptotic complexity, OOP, and data structures.",
+      "referenceType": "code",
+      "chapters": [
+        {
+          "id": "dsa",
+          "name": "Data Structures & Algorithms",
+          "description": "Arrays, linked lists, stacks, queues, hash maps, sorting, and Big-O complexity.",
+          "topics": [
+            {
+              "id": "binary-search",
+              "name": "Binary Search & Complexity",
+              "summary": "Logarithmic time search algorithm on sorted sequences with Big-O analysis.",
+              "subtopics": [
+                {
+                  "id": "bin-search-impl",
+                  "name": "Binary Search Implementation",
+                  "language": "python",
+                  "code": "def binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1",
+                  "explanation": "Divides search range in half each step. Time Complexity: O(log n), Space Complexity: O(1).",
+                  "takeaways": [
+                    "Precondition: The input list MUST be sorted before binary search can work.",
+                    "Time complexity is O(log n), reducing a million items to ~20 comparisons.",
+                    "Avoid overflow in languages like C++/Java using mid = low + (high - low) // 2."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain why binary search achieves O(log n) time complexity intuitively.",
+                "Step-by-step example: trace binary search for target 23 in [2, 5, 8, 12, 16, 23, 38, 56].",
+                "Show code breakdown: explain the while low <= high condition and pointers.",
+                "Give me a coding practice problem on finding the first occurrence of an element."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "cs-p1",
+                  "type": "mcq",
+                  "question": "What is the worst-case time complexity of binary search on a sorted array of size n?",
+                  "options": ["O(log n)", "O(n)", "O(n log n)", "O(1)"],
+                  "correctAnswer": "O(log n)",
+                  "explanation": "Because the search space halves at every step, it requires at most log2(n) iterations.",
+                  "hints": ["Think about how many times you can divide n by 2 until you reach 1."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "cs-q1",
+                  "question": "What must be true about an array before you can perform Binary Search on it?",
+                  "options": [
+                    "The elements must be sorted",
+                    "The array must have an even number of elements",
+                    "All numbers must be distinct positive integers",
+                    "The array must be dynamically allocated"
+                  ],
+                  "correctAnswer": "The elements must be sorted",
+                  "explanation": "Binary search relies on comparison with the midpoint to eliminate half the array, which requires a sorted order."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "english",
+      "name": "English Language & Literature",
+      "shortName": "English",
+      "classLevel": "Secondary – High School",
+      "icon": "BookMarked",
+      "accentColor": "#8B5CF6",
+      "description": "Grammar, syntax, figurative language, rhetoric, essay composition, and literary analysis.",
+      "referenceType": "terms",
+      "chapters": [
+        {
+          "id": "literary-devices",
+          "name": "Literary Devices & Rhetoric",
+          "description": "Figures of speech, stylistic techniques, tone, meter, and critical analysis.",
+          "topics": [
+            {
+              "id": "figures-of-speech",
+              "name": "Figures of Speech",
+              "summary": "Metaphors, similes, personification, hyperbole, and irony in prose and poetry.",
+              "subtopics": [
+                {
+                  "id": "fig-terms",
+                  "name": "Core Literary Devices",
+                  "terms": [
+                    { "term": "Metaphor", "definition": "Direct comparison stating one thing IS another without using 'like' or 'as' (e.g., 'Time is a thief')." },
+                    { "term": "Simile", "definition": "Comparison between two different things using connective words 'like' or 'as' (e.g., 'As brave as a lion')." },
+                    { "term": "Personification", "definition": "Attributing human traits, emotions, or intentions to non-human entities or abstract ideas." },
+                    { "term": "Oxymoron", "definition": "A figure of speech pairing contradictory terms side-by-side (e.g., 'deafening silence')." }
+                  ],
+                  "takeaways": [
+                    "Figurative language conveys emotion and depth beyond literal interpretations.",
+                    "Tone reflects the author's attitude, while mood describes the atmosphere evoked in the reader."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the subtle difference between a metaphor and an extended conceit.",
+                "Step-by-step example: analyze the literary devices in Robert Frost's 'The Road Not Taken'.",
+                "Explain key terms: define alliteration, assonance, and onomatopoeia with examples.",
+                "Give me a practice problem on identifying figurative devices in sentences."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "eng-p1",
+                  "type": "mcq",
+                  "question": "Which literary device is used in: 'The wind whispered through the dark pine trees'?",
+                  "options": ["Personification", "Hyperbole", "Simile", "Oxymoron"],
+                  "correctAnswer": "Personification",
+                  "explanation": "Giving human ability (whispering) to an inanimate force (wind) is personification.",
+                  "hints": ["Can wind literally whisper like a human?"]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "eng-q1",
+                  "question": "Identify the figure of speech in: 'Her smile was as bright as the morning sun.'",
+                  "options": ["Simile", "Metaphor", "Personification", "Irony"],
+                  "correctAnswer": "Simile",
+                  "explanation": "The comparison uses the word 'as', which explicitly marks a simile."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "shortName": "History",
+      "classLevel": "Secondary – High School",
+      "icon": "Landmark",
+      "accentColor": "#D97706",
+      "description": "Explore ancient civilizations, revolutions, world wars, and modern geopolitical treaties.",
+      "referenceType": "timeline",
+      "chapters": [
+        {
+          "id": "modern-world-history",
+          "name": "Modern World History",
+          "description": "Industrial revolution, World War I, interwar depression, and World War II.",
+          "topics": [
+            {
+              "id": "world-war-one",
+              "name": "World War I (1914–1918)",
+              "summary": "M-A-I-N causes, trench warfare on Western Front, treaty of Versailles, and empire collapse.",
+              "subtopics": [
+                {
+                  "id": "ww1-timeline",
+                  "name": "Key Timeline & Milestones",
+                  "timeline": [
+                    { "year": "June 1914", "event": "Assassination of Archduke Franz Ferdinand in Sarajevo sparks July Crisis." },
+                    { "year": "August 1914", "event": "Outbreak of hostilities across European alliance networks." },
+                    { "year": "1916", "event": "Brutal battles of Verdun and the Somme establish trench warfare stalemate." },
+                    { "year": "1917", "event": "United States enters the war; Russian Bolshevik revolution leads to Russian exit." },
+                    { "year": "Nov 11, 1918", "event": "Armistice signed on the Western Front ending combat." },
+                    { "year": "1919", "event": "Treaty of Versailles imposes reparations and war guilt clause on Germany." }
+                  ],
+                  "takeaways": [
+                    "The four MAIN underlying causes: Militarism, Alliances, Imperialism, and Nationalism.",
+                    "The harsh economic terms of the Treaty of Versailles fostered instability leading to WWII."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the 'MAIN' causes that led Europe into World War I.",
+                "Step-by-step example: trace how the assassination of Franz Ferdinand activated treaties.",
+                "Explain key timeline: summarize the turning points between 1914 and the 1919 Versailles Treaty.",
+                "Give me a practice problem on historical source evaluation of WWI."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "hist-p1",
+                  "type": "mcq",
+                  "question": "Which treaty formally concluded World War I in June 1919?",
+                  "options": ["Treaty of Versailles", "Treaty of Paris", "Treaty of Utrecht", "Treaty of Vienna"],
+                  "correctAnswer": "Treaty of Versailles",
+                  "explanation": "The Treaty of Versailles signed in 1919 officially ended the war between Germany and the Allied Powers.",
+                  "hints": ["Named after the French royal palace near Paris."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "hist-q1",
+                  "question": "What acronym is commonly used to remember the four long-term causes of WWI?",
+                  "options": ["MAIN", "WARS", "PACT", "AXIS"],
+                  "correctAnswer": "MAIN",
+                  "explanation": "Militarism, Alliances, Imperialism, and Nationalism (MAIN)."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geography",
+      "name": "Geography",
+      "shortName": "Geography",
+      "classLevel": "Secondary – High School",
+      "icon": "Globe2",
+      "accentColor": "#0D9488",
+      "description": "Study plate tectonics, atmospheric climate zones, landforms, and human demographics.",
+      "referenceType": "terms",
+      "chapters": [
+        {
+          "id": "physical-geography",
+          "name": "Physical Geography & Earth Systems",
+          "description": "Lithosphere, plate boundaries, volcanism, earthquakes, and rock cycles.",
+          "topics": [
+            {
+              "id": "plate-tectonics",
+              "name": "Plate Tectonics & Earthquakes",
+              "summary": "Convergent, divergent, and transform fault boundaries shaping continents.",
+              "subtopics": [
+                {
+                  "id": "plate-boundaries",
+                  "name": "Boundary Types & Geologic Activity",
+                  "terms": [
+                    { "term": "Convergent Boundary", "definition": "Plates collide; one subducts beneath another or folds upward forming fold mountains like the Himalayas." },
+                    { "term": "Divergent Boundary", "definition": "Plates pull apart, allowing magma to rise and form mid-ocean ridges or rift valleys." },
+                    { "term": "Transform Boundary", "definition": "Plates slide horizontally past one another, triggering shallow strike-slip earthquakes (e.g., San Andreas Fault)." },
+                    { "term": "Subduction Zone", "definition": "A denser oceanic plate sinks beneath a lighter continental plate into the mantle." }
+                  ],
+                  "takeaways": [
+                    "Continental drift is driven by thermal convection currents within the Earth's mantle.",
+                    "The Pacific 'Ring of Fire' hosts over 75% of active volcanoes and 90% of earthquakes."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain how convection currents in the mantle drive the movement of tectonic plates.",
+                "Step-by-step example: how did the collision of the Indian and Eurasian plates form the Himalayas?",
+                "Explain key terms: what are the differences between convergent, divergent, and transform boundaries?",
+                "Give me a practice problem on locating plate boundaries and seismic zones."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "geo-p1",
+                  "type": "mcq",
+                  "question": "What type of plate boundary formed the Himalayan mountain range?",
+                  "options": ["Convergent continental-continental", "Divergent oceanic", "Transform fault", "Subduction rift"],
+                  "correctAnswer": "Convergent continental-continental",
+                  "explanation": "The collision between the Indian and Eurasian continental plates crumpled the crust upward into the Himalayas.",
+                  "hints": ["Think about two thick continental plates crashing together."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "geo-q1",
+                  "question": "What is the famous seismically active horseshoe zone around the Pacific basin called?",
+                  "options": ["Ring of Fire", "Alpide Belt", "Mid-Atlantic Ridge", "San Andreas Arc"],
+                  "correctAnswer": "Ring of Fire",
+                  "explanation": "The Pacific Ring of Fire is home to a massive concentration of earthquakes and active volcanoes."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "name": "Economics",
+      "shortName": "Economics",
+      "classLevel": "Secondary – Introductory College",
+      "icon": "TrendingUp",
+      "accentColor": "#EA580C",
+      "description": "Analyze market supply and demand, elasticity, fiscal policy, GDP, and inflation.",
+      "referenceType": "formula",
+      "chapters": [
+        {
+          "id": "microeconomics",
+          "name": "Microeconomics & Price Theory",
+          "description": "Law of demand, supply equilibrium, price elasticity, and consumer surplus.",
+          "topics": [
+            {
+              "id": "supply-and-demand",
+              "name": "Supply, Demand & Elasticity",
+              "summary": "Market equilibrium price determination and price elasticity of demand calculations.",
+              "subtopics": [
+                {
+                  "id": "ped-calc",
+                  "name": "Price Elasticity of Demand (PED)",
+                  "formula": "E_d = \\frac{\\% \\Delta Q_d}{\\% \\Delta P} = \\frac{\\frac{\\Delta Q}{Q}}{\\frac{\\Delta P}{P}}",
+                  "variables": [
+                    { "sym": "E_d", "desc": "Price Elasticity of Demand coefficient" },
+                    { "sym": "% \\Delta Q_d", "desc": "Percentage change in quantity demanded" },
+                    { "sym": "% \\Delta P", "desc": "Percentage change in price" }
+                  ],
+                  "takeaways": [
+                    "|Ed| > 1: Demand is elastic (consumers are sensitive to price shifts).",
+                    "|Ed| < 1: Demand is inelastic (necessities like insulin or salt have few substitutes).",
+                    "The Law of Demand states price and quantity demanded have an inverse relationship."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain why market prices tend to settle at the intersection of supply and demand curves.",
+                "Step-by-step example: calculate PED if a 10% price increase cuts sales by 25%.",
+                "Show formula meaning: explain what makes a good elastic vs inelastic.",
+                "Give me a practice problem on shifting supply and demand curves."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "econ-p1",
+                  "type": "mcq",
+                  "question": "If price rises by 10% and quantity demanded falls by 20%, what is the Price Elasticity of Demand?",
+                  "options": ["-2.0 (Elastic)", "-0.5 (Inelastic)", "-1.0 (Unitary)", "0 (Perfect)"],
+                  "correctAnswer": "-2.0 (Elastic)",
+                  "explanation": "PED = % change in Q / % change in P = -20% / 10% = -2.0. Because |PED| > 1, demand is elastic.",
+                  "hints": ["Divide percentage change in quantity (-20) by percentage change in price (+10)."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "econ-q1",
+                  "question": "What happens to the equilibrium price when supply decreases while demand stays unchanged?",
+                  "options": [
+                    "Equilibrium price rises",
+                    "Equilibrium price falls",
+                    "Equilibrium price remains unchanged",
+                    "Quantity increases"
+                  ],
+                  "correctAnswer": "Equilibrium price rises",
+                  "explanation": "A leftward shift in supply causes scarcity, bidding prices higher until a new equilibrium is reached."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accountancy",
+      "name": "Accountancy",
+      "shortName": "Accountancy",
+      "classLevel": "Secondary – Higher Secondary",
+      "icon": "Calculator",
+      "accentColor": "#2563EB",
+      "description": "Master double-entry bookkeeping, ledger debit-credit rules, and financial statements.",
+      "referenceType": "formula",
+      "chapters": [
+        {
+          "id": "financial-accounting",
+          "name": "Principles of Financial Accounting",
+          "description": "Fundamental accounting equation, journalizing, trial balances, and balance sheets.",
+          "topics": [
+            {
+              "id": "accounting-equation",
+              "name": "The Accounting Equation",
+              "summary": "Assets, liabilities, and owner equity relationships under double-entry mechanics.",
+              "subtopics": [
+                {
+                  "id": "acc-equation",
+                  "name": "Core Balance Sheet Equation",
+                  "formula": "\\text{Assets} = \\text{Liabilities} + \\text{Owner's Equity}",
+                  "variables": [
+                    { "sym": "Assets", "desc": "Economic resources owned (Cash, Inventory, Machinery, Receivables)" },
+                    { "sym": "Liabilities", "desc": "Debts and obligations owed to third parties (Loans, Payables)" },
+                    { "sym": "Owner's Equity", "desc": "Residual claim of owners after deducting all liabilities" }
+                  ],
+                  "takeaways": [
+                    "Every transaction has two equal and opposite effects: Total Debits = Total Credits.",
+                    "An increase in an asset is recorded as a Debit; an increase in liability or equity is a Credit."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the Golden Rules of Accounting for Personal, Real, and Nominal accounts.",
+                "Step-by-step example: record journal entry when a business buys machinery for ₹50,000 in cash.",
+                "Show formula meaning: explain why Assets must ALWAYS equal Liabilities + Equity.",
+                "Give me a practice problem on debit and credit entries."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "acc-p1",
+                  "type": "mcq",
+                  "question": "If a firm has Assets of ₹500,000 and Liabilities of ₹180,000, what is the Owner's Equity?",
+                  "options": ["₹320,000", "₹680,000", "₹180,000", "₹500,000"],
+                  "correctAnswer": "₹320,000",
+                  "explanation": "Equity = Assets - Liabilities = ₹500,000 - ₹180,000 = ₹320,000.",
+                  "hints": ["Rearrange Assets = Liabilities + Equity to isolate Equity."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "acc-q1",
+                  "question": "Under the double-entry bookkeeping system, an increase in an asset account is recorded as a:",
+                  "options": ["Debit", "Credit", "Contra-liability", "Expense reversal"],
+                  "correctAnswer": "Debit",
+                  "explanation": "Increases in assets and expenses are debited; increases in liabilities, equity, and revenues are credited."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-knowledge",
+      "name": "General Knowledge",
+      "shortName": "GK",
+      "classLevel": "General – Competitive Exam",
+      "icon": "Award",
+      "accentColor": "#E11D48",
+      "description": "Global capitals, international treaties, scientific discoveries, and world geography.",
+      "referenceType": "terms",
+      "chapters": [
+        {
+          "id": "world-facts",
+          "name": "World Affairs & Geography",
+          "description": "United Nations bodies, solar system facts, physical extremes, and inventions.",
+          "topics": [
+            {
+              "id": "global-institutions",
+              "name": "International Organizations & Treaties",
+              "summary": "UN agencies, international courts, financial institutions, and headquarters.",
+              "subtopics": [
+                {
+                  "id": "un-agencies",
+                  "name": "Major World Bodies",
+                  "terms": [
+                    { "term": "United Nations (UN)", "definition": "Founded in 1945 in San Francisco to maintain international peace; headquartered in New York City." },
+                    { "term": "WHO", "definition": "World Health Organization; specialized agency directing international public health, based in Geneva, Switzerland." },
+                    { "term": "ICJ", "definition": "International Court of Justice; principal judicial organ of the UN, located at the Peace Palace in The Hague, Netherlands." },
+                    { "term": "UNESCO", "definition": "UN Educational, Scientific and Cultural Organization promoting cultural heritage preservation; based in Paris, France." }
+                  ],
+                  "takeaways": [
+                    "UN General Assembly represents all 193 member states equally with 1 vote each.",
+                    "UN Security Council has 5 permanent members (P5) with veto power: USA, UK, France, Russia, China."
+                  ]
+                }
+              ],
+              "starterPrompts": [
+                "Explain the composition and powers of the UN Security Council and the P5 veto.",
+                "Step-by-step example: what are the key Bretton Woods institutions (IMF and World Bank)?",
+                "Explain key terms: where are the headquarters of WHO, UNESCO, and ICJ located?",
+                "Give me a rapid-fire GK quiz question on world geography or discoveries."
+              ],
+              "practiceProblems": [
+                {
+                  "id": "gk-p1",
+                  "type": "mcq",
+                  "question": "In which city is the International Court of Justice (ICJ) headquartered?",
+                  "options": ["The Hague, Netherlands", "Geneva, Switzerland", "New York, USA", "Vienna, Austria"],
+                  "correctAnswer": "The Hague, Netherlands",
+                  "explanation": "The International Court of Justice meets at the Peace Palace in The Hague, Netherlands.",
+                  "hints": ["Located in the Netherlands."]
+                }
+              ],
+              "quizQuestions": [
+                {
+                  "id": "gk-q1",
+                  "question": "Which planet in our solar system is known as the 'Red Planet'?",
+                  "options": ["Mars", "Venus", "Jupiter", "Mercury"],
+                  "correctAnswer": "Mars",
+                  "explanation": "Mars appears red due to iron oxide (rust) widespread across its surface."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

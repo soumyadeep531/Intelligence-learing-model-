@@ -1,18 +1,35 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from './components/Sidebar';
-import ChatArea from './components/ChatArea';
-import RightPanel from './components/RightPanel';
-import SettingsModal from './components/SettingsModal';
-import PerformanceModal from './components/PerformanceModal';
+import AppShell from './components/layout/AppShell';
+import AppHeader from './components/layout/AppHeader';
+import Sidebar from './components/layout/Sidebar';
+import RightDrawer from './components/layout/RightDrawer';
+import LearnView from './features/learn/LearnView';
+import PracticeView from './features/practice/PracticeView';
+import QuizView from './features/quiz/QuizView';
+import SegmentedControl from './components/common/SegmentedControl';
+
+import SubjectPickerModal from './components/modals/SubjectPickerModal';
+import SettingsModal from './components/modals/SettingsModal';
+import PerformanceModal from './components/modals/PerformanceModal';
+import AboutModal from './components/modals/AboutModal';
+
 import { getStorage, setStorage } from './utils/storage';
-import { callLLM } from './utils/llm';
-import { getTopicData } from './utils/topicsData';
+import { getStoredTheme, setStoredTheme, applyTheme } from './lib/theme';
+import { callLLM } from './lib/api/llm';
+import {
+  getSubject,
+  findTopicContext,
+  getTopicData
+} from './data/curriculum';
+
 import 'katex/dist/katex.min.css';
 import './index.css';
 
 const DEFAULT_PROFILE = {
   student_name: 'Alex',
-  grade_level: 'Grade 8',
+  grade_level: 'Class 8',
+  active_subject_id: 'mathematics',
+  active_subject: 'Mathematics',
   active_topic: 'Compounding Interest',
   active_subtopic: 'Compound Amount',
   difficulty: 'Intermediate',
@@ -30,50 +47,53 @@ const DEFAULT_LLM_CONFIG = {
 const DEFAULT_SESSION_METRICS = {
   questions_attempted: 0,
   questions_correct: 0,
-  strong_areas: ['Basic equations', 'Addition and subtraction'],
-  weak_areas: ['Word problems', 'Fractions'],
-  recommended_next_lesson: 'Linear equations involving fractions'
+  strong_areas: ['Fundamental equations', 'Concept definitions'],
+  weak_areas: ['Multi-step word problems', 'Complex conversions'],
+  recommended_next_lesson: 'Continue active recall and practice problems'
+};
+
+const DEFAULT_SEED_PROGRESS = {
+  alex: {
+    'Compounding Interest': 25,
+    'Algebra Basics': 10,
+    'Linear Equations': 0
+  }
 };
 
 function App() {
+  // LLM Configuration with environment variable fallback
   const [llmConfig, setLlmConfig] = useState(() => {
-    const saved = getStorage('ai_tutor_llm_config', null);
-    const legacyKey = getStorage('ai_tutor_api_key', '');
+    const saved = getStorage('learnly_llm_config', null) || getStorage('ai_tutor_llm_config', null);
+    const envGroq = typeof import.meta !== 'undefined' && import.meta.env?.VITE_GROQ_API_KEY;
+    const envGemini = typeof import.meta !== 'undefined' && import.meta.env?.VITE_GEMINI_API_KEY;
+
     if (saved && typeof saved === 'object') {
-      const merged = {
+      return {
         ...DEFAULT_LLM_CONFIG,
         ...saved,
-        provider: saved.provider || 'groq',
-        geminiKey: saved.geminiKey || legacyKey
+        groqKey: saved.groqKey || envGroq || '',
+        geminiKey: saved.geminiKey || envGemini || ''
       };
-      if (!merged.groqModel || merged.groqModel.startsWith('llama-')) {
-        merged.groqModel = 'qwen/qwen3.8-27b';
-      }
-      return merged;
     }
     return {
       ...DEFAULT_LLM_CONFIG,
-      geminiKey: legacyKey
+      groqKey: envGroq || '',
+      geminiKey: envGemini || ''
     };
   });
 
-  const apiKey = llmConfig.geminiKey;
-  const setApiKey = (key) => setLlmConfig(prev => ({ ...prev, geminiKey: key }));
-  const isConfigured = llmConfig.provider === 'groq'
-    ? Boolean(llmConfig.groqKey)
-    : Boolean(llmConfig.geminiKey);
-
+  // Student Profile & Active Topic Context
   const [profile, setProfile] = useState(() => {
-    const saved = getStorage('ai_tutor_profile', DEFAULT_PROFILE);
+    const saved = getStorage('learnly_profile', null) || getStorage('ai_tutor_profile', null);
     return {
       ...DEFAULT_PROFILE,
-      ...saved,
-      active_subtopic: saved?.active_subtopic || DEFAULT_PROFILE.active_subtopic
+      ...saved
     };
   });
 
+  // Chats organized by Mode and Topic
   const [chatsByMode, setChatsByMode] = useState(() => {
-    const saved = getStorage('ai_tutor_mode_chats', null);
+    const saved = getStorage('learnly_chats_by_mode', null) || getStorage('ai_tutor_mode_chats', null);
     if (saved && typeof saved === 'object') {
       return {
         Learn: Array.isArray(saved.Learn) ? saved.Learn : [],
@@ -81,64 +101,85 @@ function App() {
         Quiz: Array.isArray(saved.Quiz) ? saved.Quiz : []
       };
     }
-    const legacy = getStorage('ai_tutor_chat_history', []);
     return {
-      Learn: Array.isArray(legacy) ? legacy : [],
+      Learn: [],
       Practice: [],
       Quiz: []
     };
   });
 
-  const [knowledgePanelsByTopic, setKnowledgePanelsByTopic] = useState(() => {
-    const saved = getStorage('ai_tutor_knowledge_panel_by_topic', null);
+  // Topic Mastery Progress across all subjects and topics
+  const [allProgress, setAllProgress] = useState(() => {
+    const saved = getStorage('learnly_mastery_progress', null) || getStorage('math_tutor_progress', null);
     if (saved && typeof saved === 'object') return saved;
-    const legacy = getStorage('ai_tutor_knowledge_panel', null);
-    if (legacy) {
-      return { 'Compounding Interest': legacy };
-    }
+    return DEFAULT_SEED_PROGRESS;
+  });
+
+  // AI Knowledge Drawer Panel Data by Topic
+  const [knowledgePanelsByTopic, setKnowledgePanelsByTopic] = useState(() => {
+    const saved = getStorage('learnly_knowledge_by_topic', null) || getStorage('ai_tutor_knowledge_panel_by_topic', null);
+    if (saved && typeof saved === 'object') return saved;
     return {};
   });
 
+  // Session Analytics & Metrics
   const [sessionMetrics, setSessionMetrics] = useState(() => {
-    const saved = getStorage('ai_tutor_session_metrics', null);
-    if (saved && typeof saved === 'object') {
-      return { ...DEFAULT_SESSION_METRICS, ...saved };
-    }
+    const saved = getStorage('learnly_session_metrics', null) || getStorage('ai_tutor_session_metrics', null);
+    if (saved && typeof saved === 'object') return { ...DEFAULT_SESSION_METRICS, ...saved };
     return DEFAULT_SESSION_METRICS;
   });
 
-  const [theme, setTheme] = useState(() => getStorage('ai_tutor_theme', 'dark'));
-  const [windowWidth, setWindowWidth] = useState(() => typeof window !== 'undefined' ? window.innerWidth : 1200);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.innerWidth > 800;
-    }
-    return true;
-  });
-  const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
+  // 3-State Theme Engine (System, Light, Dark)
+  const [theme, setTheme] = useState(() => getStoredTheme());
 
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isPerformanceOpen, setIsPerformanceOpen] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
-
-  // Theme synchronization
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    setStorage('ai_tutor_theme', theme);
+    applyTheme(theme);
+    setStoredTheme(theme);
+
+    if (theme === 'system' && typeof window !== 'undefined' && window.matchMedia) {
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleChange = () => applyTheme('system');
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
   }, [theme]);
 
-  const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  const handleCycleTheme = () => {
+    setTheme(prev => {
+      if (prev === 'system') return 'light';
+      if (prev === 'light') return 'dark';
+      return 'system';
+    });
+  };
 
-  // Screen resize listener: update width and auto open/close sidebar across 800px threshold
+  // Window responsiveness
+  const [windowWidth, setWindowWidth] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1280));
+  const isDesktop = windowWidth >= 1024;
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : false));
+  const [isRightDrawerOpen, setIsRightDrawerOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1280 : false));
+
+  // Modals
+  const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isPerformanceOpen, setIsPerformanceOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
+
+  const [isTyping, setIsTyping] = useState(false);
+
+  // Resize Listener
   useEffect(() => {
-    let prevWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    let prevWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
     const handleResize = () => {
       const width = window.innerWidth;
       setWindowWidth(width);
-      if (prevWidth <= 800 && width > 800) {
+      if (prevWidth < 1024 && width >= 1024) {
         setIsSidebarOpen(true);
-      } else if (prevWidth > 800 && width <= 800) {
+      } else if (prevWidth >= 1024 && width < 1024) {
         setIsSidebarOpen(false);
+      }
+      if (prevWidth < 1280 && width >= 1280) {
+        setIsRightDrawerOpen(true);
       }
       prevWidth = width;
     };
@@ -146,90 +187,145 @@ function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const isMobile = windowWidth <= 800;
-
-  // Keyboard shortcut: Escape to close open drawers
+  // Keyboard shortcut: Escape to close open drawers & modals
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (isMobile) {
-          if (isSidebarOpen) setIsSidebarOpen(false);
-          if (isRightPanelOpen) setIsRightPanelOpen(false);
-        } else {
-          if (isRightPanelOpen) setIsRightPanelOpen(false);
-        }
+        if (isSubjectPickerOpen) setIsSubjectPickerOpen(false);
+        else if (isSettingsOpen) setIsSettingsOpen(false);
+        else if (isPerformanceOpen) setIsPerformanceOpen(false);
+        else if (isAboutOpen) setIsAboutOpen(false);
+        else if (isRightDrawerOpen && windowWidth < 1280) setIsRightDrawerOpen(false);
+        else if (isSidebarOpen && !isDesktop) setIsSidebarOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSidebarOpen, isRightPanelOpen, isMobile]);
-
-  // Initial setup check
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    if (!isConfigured) {
-      setIsSettingsOpen(true);
-    }
-  }, []);
+  }, [isSubjectPickerOpen, isSettingsOpen, isPerformanceOpen, isAboutOpen, isRightDrawerOpen, isSidebarOpen, isDesktop, windowWidth]);
 
   // Sync state to LocalStorage
   useEffect(() => {
-    setStorage('ai_tutor_llm_config', llmConfig);
-    setStorage('ai_tutor_api_key', llmConfig.geminiKey || '');
+    setStorage('learnly_llm_config', llmConfig);
   }, [llmConfig]);
 
   useEffect(() => {
-    setStorage('ai_tutor_profile', profile);
+    setStorage('learnly_profile', profile);
   }, [profile]);
 
   useEffect(() => {
-    setStorage('ai_tutor_mode_chats', chatsByMode);
+    setStorage('learnly_chats_by_mode', chatsByMode);
   }, [chatsByMode]);
 
   useEffect(() => {
-    setStorage('ai_tutor_knowledge_panel_by_topic', knowledgePanelsByTopic);
-    setStorage('ai_tutor_knowledge_panel', knowledgePanelsByTopic[profile.active_topic] || null);
-  }, [knowledgePanelsByTopic, profile.active_topic]);
+    setStorage('learnly_mastery_progress', allProgress);
+    setStorage('math_tutor_progress', allProgress);
+  }, [allProgress]);
 
   useEffect(() => {
-    setStorage('ai_tutor_session_metrics', sessionMetrics);
+    setStorage('learnly_knowledge_by_topic', knowledgePanelsByTopic);
+  }, [knowledgePanelsByTopic]);
+
+  useEffect(() => {
+    setStorage('learnly_session_metrics', sessionMetrics);
   }, [sessionMetrics]);
 
+  // Active Subject & Topic Context Objects
+  const currentSubjectId = profile.active_subject_id || 'mathematics';
+  const currentSubject = getSubject(currentSubjectId);
+  const activeTopicName = profile.active_topic || 'Compounding Interest';
+  const topicContext = findTopicContext(activeTopicName, currentSubjectId);
+  const currentTopicData = getTopicData(activeTopicName, currentSubjectId);
+
+  // Active student mastery percentage
+  const currentUser = profile.student_name ? profile.student_name.toLowerCase().replace(/\s+/g, '_') : 'alex';
+  const activeUserMap = allProgress[currentUser] || {};
+  const topicMastery = Math.min(100, Math.max(0, Math.round(Number(activeUserMap[activeTopicName]) || 0)));
+
+  // Current Mode & Messages
   const activeMode = profile.active_mode || 'Learn';
   const currentMessages = chatsByMode[activeMode] || [];
 
-  const handleSetMessages = (newMessagesOrUpdater) => {
-    setChatsByMode(prev => {
-      const current = prev[activeMode] || [];
-      const updated = typeof newMessagesOrUpdater === 'function' ? newMessagesOrUpdater(current) : newMessagesOrUpdater;
+  // Update topic mastery helper
+  const handleUpdateMastery = (valOrDelta, isDelta = false) => {
+    setAllProgress(prev => {
+      const userMap = prev[currentUser] || {};
+      const currentVal = Number(userMap[activeTopicName]) || 0;
+      const newVal = isDelta ? currentVal + valOrDelta : valOrDelta;
+      const clamped = Math.min(100, Math.max(0, Math.round(newVal)));
+
       return {
         ...prev,
-        [activeMode]: updated
+        [currentUser]: {
+          ...userMap,
+          [activeTopicName]: clamped
+        }
       };
     });
   };
 
-  const handleTopicSelect = (newTopic, optionalSubtopic) => {
-    const topicData = getTopicData(newTopic);
-    const subtopic = optionalSubtopic || topicData.subtopics?.[0]?.name || '';
+  // Change Subject Handler
+  const handleSelectSubject = (subjectId) => {
+    const sub = getSubject(subjectId);
+    if (!sub) return;
+
+    const firstTopic = sub.chapters?.[0]?.topics?.[0];
+    const firstSubtopic = firstTopic?.subtopics?.[0]?.name || '';
+
     setProfile(prev => ({
       ...prev,
-      active_topic: newTopic,
-      active_subtopic: subtopic
+      active_subject_id: sub.id,
+      active_subject: sub.name,
+      grade_level: sub.classLevel || prev.grade_level,
+      active_topic: firstTopic?.name || prev.active_topic,
+      active_subtopic: firstSubtopic
     }));
   };
 
-  const handleSubtopicSelect = (subtopicName) => {
+  // Change Topic Handler
+  const handleSelectTopic = (newTopicName) => {
+    const context = findTopicContext(newTopicName, currentSubjectId);
+    const firstSubtopic = context.topic?.subtopics?.[0]?.name || '';
+
     setProfile(prev => ({
       ...prev,
-      active_subtopic: subtopicName
+      active_topic: newTopicName,
+      active_subtopic: firstSubtopic,
+      active_subject_id: context.subject?.id || prev.active_subject_id,
+      active_subject: context.subject?.name || prev.active_subject
     }));
   };
 
+  // Change Mode Handler (Learn | Practice | Quiz)
+  const handleChangeMode = (newMode) => {
+    setProfile(prev => ({
+      ...prev,
+      active_mode: newMode
+    }));
+  };
+
+  // Change Difficulty Handler
+  const handleChangeDifficulty = (newDiff) => {
+    setProfile(prev => ({
+      ...prev,
+      difficulty: newDiff
+    }));
+  };
+
+  // Reset Chat Conversation Handler
+  const handleResetChat = () => {
+    if (confirm(`Reset conversation history for ${activeMode} Mode?`)) {
+      setChatsByMode(prev => ({
+        ...prev,
+        [activeMode]: []
+      }));
+    }
+  };
+
+  // Send Message / Prompt Handler
   const handleSendMessage = async (text) => {
+    const isConfigured = Boolean(llmConfig.groqKey || llmConfig.geminiKey);
     if (!isConfigured) {
-      const providerName = llmConfig.provider === 'groq' ? 'Groq' : 'Gemini';
-      alert(`Please configure your ${providerName} API Key in Settings.`);
+      alert('Please configure your Groq or Gemini API Key in Settings to enable real-time AI responses.');
       setIsSettingsOpen(true);
       return;
     }
@@ -244,15 +340,15 @@ function App() {
       content: text
     };
 
-    const newMessages = [...currentMsgs, newMessage];
+    const updatedMessages = [...currentMsgs, newMessage];
     setChatsByMode(prev => ({
       ...prev,
-      [currentMode]: newMessages
+      [currentMode]: updatedMessages
     }));
     setIsTyping(true);
 
     try {
-      const response = await callLLM(newMessages, llmConfig, profile, sessionMetrics);
+      const response = await callLLM(updatedMessages, llmConfig, profile, sessionMetrics);
 
       const tutorMessage = {
         id: `msg_${Date.now() + 1}`,
@@ -263,297 +359,173 @@ function App() {
 
       setChatsByMode(prev => ({
         ...prev,
-        [currentMode]: [...newMessages, tutorMessage]
+        [currentMode]: [...updatedMessages, tutorMessage]
       }));
 
       if (response.data) {
-        if (response.data.formula_cheat_sheet || response.data.key_takeaways) {
-          const currentTopic = profile.active_topic || 'Compounding Interest';
-          setKnowledgePanelsByTopic(prev => ({
+        setKnowledgePanelsByTopic(prev => ({
+          ...prev,
+          [activeTopicName]: {
+            ...prev[activeTopicName],
+            ...response.data
+          }
+        }));
+
+        if (response.data.metrics) {
+          setSessionMetrics(prev => ({
             ...prev,
-            [currentTopic]: {
-              formula_cheat_sheet: response.data.formula_cheat_sheet,
-              key_takeaways: response.data.key_takeaways
-            }
+            questions_attempted: Math.max(prev.questions_attempted, response.data.metrics.questions_attempted || prev.questions_attempted),
+            questions_correct: Math.max(prev.questions_correct, response.data.metrics.questions_correct || prev.questions_correct),
+            strong_areas: response.data.metrics.strong_areas?.length > 0 ? response.data.metrics.strong_areas : prev.strong_areas,
+            weak_areas: response.data.metrics.weak_areas?.length > 0 ? response.data.metrics.weak_areas : prev.weak_areas,
+            recommended_next_lesson: response.data.metrics.recommended_next_lesson || prev.recommended_next_lesson
           }));
         }
       }
-
-      // Automatically track Quiz and Practice question progress
-      const isStartCmd = text.toLowerCase().includes('start quiz') || text.toLowerCase().includes('start the quiz');
-      const isQuizAnswer = currentMode === 'Quiz' && !isStartCmd && currentMsgs.length > 0;
-      const respText = (response.text || '').toLowerCase();
-      const isCorrect = respText.includes('✅') || (respText.includes('correct') && !respText.includes('incorrect'));
-
-      if (isQuizAnswer) {
-        // Auto-update active topic progress in localStorage
-        try {
-          const studentKey = profile.student_name ? profile.student_name.toLowerCase().replace(/\s+/g, '_') : 'alex';
-          const topicKey = profile.active_topic || 'Compounding Interest';
-          const raw = localStorage.getItem('math_tutor_progress');
-          const allProg = raw ? JSON.parse(raw) : {};
-          const userMap = allProg[studentKey] || {};
-          const currentVal = Number(userMap[topicKey]) || 0;
-          const addVal = isCorrect ? 10 : 5;
-          const newVal = Math.min(100, Math.max(0, currentVal + addVal));
-          const updated = {
-            ...allProg,
-            [studentKey]: {
-              ...userMap,
-              [topicKey]: newVal
-            }
-          };
-          localStorage.setItem('math_tutor_progress', JSON.stringify(updated));
-          window.dispatchEvent(new Event('storage'));
-        } catch {}
-      }
-
-      setSessionMetrics(prev => {
-        const prevAttempted = prev?.questions_attempted || 0;
-        const prevCorrect = prev?.questions_correct || 0;
-
-        let newAttempted = prevAttempted;
-        let newCorrect = prevCorrect;
-
-        if (isQuizAnswer) {
-          newAttempted = prevAttempted + 1;
-          if (isCorrect) newCorrect = prevCorrect + 1;
-        }
-
-        if (response.data?.metrics) {
-          if (response.data.metrics.questions_attempted !== undefined) {
-            newAttempted = Math.max(newAttempted, Number(response.data.metrics.questions_attempted));
-          }
-          if (response.data.metrics.questions_correct !== undefined) {
-            newCorrect = Math.max(newCorrect, Number(response.data.metrics.questions_correct));
-          }
-        }
-
-        return {
-          ...prev,
-          questions_attempted: newAttempted,
-          questions_correct: newCorrect,
-          strong_areas: (response.data?.metrics?.strong_areas && response.data.metrics.strong_areas.length > 0)
-            ? response.data.metrics.strong_areas
-            : prev?.strong_areas,
-          weak_areas: (response.data?.metrics?.weak_areas && response.data.metrics.weak_areas.length > 0)
-            ? response.data.metrics.weak_areas
-            : prev?.weak_areas,
-          recommended_next_lesson: response.data?.metrics?.recommended_next_lesson || prev?.recommended_next_lesson
-        };
-      });
     } catch (error) {
-      let advice = "Please try again in a few moments.";
-      const msg = error.message || '';
-
-      if (msg.includes('400') || msg.includes('401') || msg.includes('403') || msg.toLowerCase().includes('key')) {
-        advice = "Please check your API key in Settings.";
-      } else if (msg.includes('503') || msg.toLowerCase().includes('overloaded') || msg.toLowerCase().includes('unavailable')) {
-        advice = "AI servers are temporarily overloaded (503). Automatic fallback has been configured; please retry your message in a few seconds.";
-      } else if (msg.includes('429')) {
-        advice = "API rate limit reached. Please wait a minute or add backup keys before sending another message.";
-      }
-
+      console.error('LLM invocation failed:', error);
       const errorMessage = {
         id: `msg_${Date.now() + 1}`,
         sender: 'tutor',
         timestamp: new Date().toISOString(),
-        content: `**Connection Notice:** \n\n\`${error.message}\`\n\n💡 **What to do:** ${advice}`
+        content: `⚠️ **Connection Note:** ${error.message || 'Unable to connect to LLM provider.'} Please check your API key in Settings.`
       };
       setChatsByMode(prev => ({
         ...prev,
-        [currentMode]: [...newMessages, errorMessage]
+        [currentMode]: [...updatedMessages, errorMessage]
       }));
     } finally {
       setIsTyping(false);
     }
   };
 
-  const currentKnowledgePanel = knowledgePanelsByTopic[profile.active_topic] || null;
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'row', height: '100%', width: '100%', overflow: 'hidden', alignItems: 'stretch', position: 'relative' }}>
-      {/* Mobile Backdrop Overlay - only for mobile screen size <= 800px */}
-      {isMobile && (isSidebarOpen || isRightPanelOpen) && (
-        <div
-          onClick={() => {
-            setIsSidebarOpen(false);
-            setIsRightPanelOpen(false);
-          }}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'var(--backdrop-color)',
-            backdropFilter: 'blur(4px)',
-            WebkitBackdropFilter: 'blur(4px)',
-            zIndex: 40,
-            transition: 'opacity 0.25s ease'
-          }}
-        />
-      )}
-
-      {/* Left Sidebar - Inline collapsible (> 800px) or Mobile Slide Drawer (<= 800px) */}
-      {isMobile ? (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          bottom: 0,
-          left: 0,
-          zIndex: 45,
-          width: 'min(310px, 88vw)',
-          transform: isSidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
-          transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-          boxShadow: isSidebarOpen ? '8px 0 32px rgba(0, 0, 0, 0.5)' : 'none',
-          height: '100%',
-          pointerEvents: isSidebarOpen ? 'auto' : 'none'
-        }}>
+    <>
+      <AppShell
+        sidebar={
           <Sidebar
-            profile={profile}
-            setProfile={setProfile}
-            chatsByMode={chatsByMode}
-            llmConfig={llmConfig}
-            sessionMetrics={sessionMetrics}
-            currentUser={profile.student_name ? profile.student_name.toLowerCase().replace(/\s+/g, '_') : 'alex'}
-            currentTopic={profile.active_topic || 'Compounding Interest'}
-            onSelectTopic={handleTopicSelect}
+            isOpen={isSidebarOpen}
+            onClose={() => setIsSidebarOpen(false)}
+            isMobile={!isDesktop}
+            subjectData={currentSubject}
+            activeTopicName={activeTopicName}
+            onSelectTopic={handleSelectTopic}
+            onOpenSubjectPicker={() => setIsSubjectPickerOpen(true)}
             onOpenSettings={() => setIsSettingsOpen(true)}
             onOpenPerformance={() => setIsPerformanceOpen(true)}
-            isMobile={true}
-            onClose={() => setIsSidebarOpen(false)}
+            allProgress={allProgress}
+            currentUser={currentUser}
+            theme={theme}
+            onCycleTheme={handleCycleTheme}
           />
-        </div>
-      ) : (
-        <div style={{
-          width: isSidebarOpen ? '260px' : '0px',
-          minWidth: isSidebarOpen ? '260px' : '0px',
-          height: '100%',
-          overflow: 'hidden',
-          transition: 'width 0.3s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-          flexShrink: 0,
-          visibility: isSidebarOpen ? 'visible' : 'hidden'
-        }}>
-          <div style={{ width: '260px', height: '100%' }}>
-            <Sidebar
-              profile={profile}
-              setProfile={setProfile}
-              chatsByMode={chatsByMode}
-              llmConfig={llmConfig}
-              sessionMetrics={sessionMetrics}
-              currentUser={profile.student_name ? profile.student_name.toLowerCase().replace(/\s+/g, '_') : 'alex'}
-              currentTopic={profile.active_topic || 'Compounding Interest'}
-              onSelectTopic={handleTopicSelect}
-              onOpenSettings={() => setIsSettingsOpen(true)}
-              onOpenPerformance={() => setIsPerformanceOpen(true)}
-              isMobile={false}
-              onClose={() => setIsSidebarOpen(false)}
+        }
+        header={
+          <AppHeader
+            subjectName={currentSubject.name}
+            chapterName={topicContext.chapter?.name || 'Chapter'}
+            topicName={activeTopicName}
+            activeMode={activeMode}
+            onChangeMode={handleChangeMode}
+            difficulty={profile.difficulty}
+            onChangeDifficulty={handleChangeDifficulty}
+            theme={theme}
+            onCycleTheme={handleCycleTheme}
+            isSidebarOpen={isSidebarOpen}
+            onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
+            isRightDrawerOpen={isRightDrawerOpen}
+            onToggleRightDrawer={() => setIsRightDrawerOpen(prev => !prev)}
+            onOpenSubjectPicker={() => setIsSubjectPickerOpen(true)}
+            onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenPerformance={() => setIsPerformanceOpen(true)}
+            onOpenAbout={() => setIsAboutOpen(true)}
+            onResetChat={handleResetChat}
+          />
+        }
+        mobileNav={
+          <div className="md:hidden px-3 py-2 border-b border-[var(--border)] bg-[var(--surface)] flex justify-center flex-shrink-0 select-none touch-none">
+            <SegmentedControl
+              activeMode={activeMode}
+              onChangeMode={handleChangeMode}
             />
           </div>
-        </div>
-      )}
+        }
+        drawer={
+          <RightDrawer
+            isOpen={isRightDrawerOpen}
+            onClose={() => setIsRightDrawerOpen(false)}
+            isMobile={windowWidth < 1280}
+            subjectData={currentSubject}
+            topicData={currentTopicData}
+            activeSubtopicName={profile.active_subtopic}
+            aiKnowledgeData={knowledgePanelsByTopic[activeTopicName]}
+          />
+        }
+      >
+        {activeMode === 'Learn' && (
+          <LearnView
+            messages={currentMessages}
+            onSendMessage={handleSendMessage}
+            isTyping={isTyping}
+            topicData={currentTopicData}
+            subjectData={currentSubject}
+            masteryPercentage={topicMastery}
+            onOpenDrawer={() => setIsRightDrawerOpen(true)}
+          />
+        )}
 
-      {/* Central Chat Area - automatically adjusts width */}
-      <ChatArea
-        messages={currentMessages}
-        setMessages={handleSetMessages}
-        profile={profile}
-        setProfile={setProfile}
-        onSelectTopic={handleTopicSelect}
-        onSelectSubtopic={handleSubtopicSelect}
-        onSendMessage={handleSendMessage}
-        isTyping={isTyping}
-        theme={theme}
-        toggleTheme={toggleTheme}
-        isMobile={isMobile}
-        isSidebarOpen={isSidebarOpen}
-        isRightPanelOpen={isRightPanelOpen}
-        onToggleSidebar={() => {
-          setIsSidebarOpen(prev => {
-            const next = !prev;
-            if (isMobile && next) setIsRightPanelOpen(false);
-            return next;
-          });
-        }}
-        onToggleRightPanel={() => {
-          setIsRightPanelOpen(prev => {
-            const next = !prev;
-            if (isMobile && next) setIsSidebarOpen(false);
-            return next;
-          });
-        }}
+        {activeMode === 'Practice' && (
+          <PracticeView
+            topicData={currentTopicData}
+            subjectData={currentSubject}
+            difficulty={profile.difficulty}
+            onUpdateMastery={handleUpdateMastery}
+            onGenerateAiProblem={handleSendMessage}
+            isGeneratingAi={isTyping}
+          />
+        )}
+
+        {activeMode === 'Quiz' && (
+          <QuizView
+            topicData={currentTopicData}
+            subjectData={currentSubject}
+            onUpdateMastery={handleUpdateMastery}
+            onSwitchToLearn={() => handleChangeMode('Learn')}
+          />
+        )}
+      </AppShell>
+
+      {/* Modals */}
+      <SubjectPickerModal
+        isOpen={isSubjectPickerOpen}
+        onClose={() => setIsSubjectPickerOpen(false)}
+        activeSubjectId={currentSubjectId}
+        onSelectSubject={handleSelectSubject}
       />
 
-      {/* Right Knowledge Panel - Inline collapsible (> 800px) or Mobile Slide Drawer (<= 800px) */}
-      {isMobile ? (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          bottom: 0,
-          right: 0,
-          zIndex: 45,
-          width: 'min(340px, 90vw)',
-          transform: isRightPanelOpen ? 'translateX(0)' : 'translateX(100%)',
-          transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-          boxShadow: isRightPanelOpen ? '-8px 0 32px rgba(0, 0, 0, 0.5)' : 'none',
-          height: '100%',
-          pointerEvents: isRightPanelOpen ? 'auto' : 'none'
-        }}>
-          <RightPanel
-            knowledgePanel={currentKnowledgePanel}
-            sessionMetrics={sessionMetrics}
-            activeTopic={profile.active_topic}
-            activeSubtopic={profile.active_subtopic}
-            onSelectSubtopic={handleSubtopicSelect}
-            isMobile={true}
-            onClose={() => setIsRightPanelOpen(false)}
-          />
-        </div>
-      ) : (
-        <div style={{
-          width: isRightPanelOpen ? '320px' : '0px',
-          minWidth: isRightPanelOpen ? '320px' : '0px',
-          height: '100%',
-          overflow: 'hidden',
-          transition: 'width 0.3s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-          flexShrink: 0,
-          visibility: isRightPanelOpen ? 'visible' : 'hidden'
-        }}>
-          <div style={{ width: '320px', height: '100%' }}>
-            <RightPanel
-              knowledgePanel={currentKnowledgePanel}
-              sessionMetrics={sessionMetrics}
-              activeTopic={profile.active_topic}
-              activeSubtopic={profile.active_subtopic}
-              onSelectSubtopic={handleSubtopicSelect}
-              isMobile={false}
-              onClose={() => setIsRightPanelOpen(false)}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Settings Modal */}
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         llmConfig={llmConfig}
         setLlmConfig={setLlmConfig}
-        apiKey={apiKey}
-        setApiKey={setApiKey}
         profile={profile}
         setProfile={setProfile}
       />
 
-      {/* Today's Performance Popup Modal */}
       <PerformanceModal
         isOpen={isPerformanceOpen}
         onClose={() => setIsPerformanceOpen(false)}
         sessionMetrics={sessionMetrics}
-        currentUser={profile.student_name ? profile.student_name.toLowerCase().replace(/\s+/g, '_') : 'alex'}
-        currentTopic={profile.active_topic || 'Compounding Interest'}
-        setCurrentTopic={handleTopicSelect}
-        onSelectTopic={handleTopicSelect}
+        subjectData={currentSubject}
+        allProgress={allProgress}
+        currentUser={currentUser}
+        onSelectTopic={handleSelectTopic}
       />
-    </div>
+
+      <AboutModal
+        isOpen={isAboutOpen}
+        onClose={() => setIsAboutOpen(false)}
+      />
+    </>
   );
 }
 
