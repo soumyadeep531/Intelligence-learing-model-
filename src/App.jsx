@@ -12,6 +12,7 @@ import SubjectPickerModal from './components/modals/SubjectPickerModal';
 import SettingsModal from './components/modals/SettingsModal';
 import PerformanceModal from './components/modals/PerformanceModal';
 import AboutModal from './components/modals/AboutModal';
+import { Analytics } from '@vercel/analytics/react';
 
 import { getStorage, setStorage } from './utils/storage';
 import { getStoredTheme, setStoredTheme, applyTheme } from './lib/theme';
@@ -525,6 +526,9 @@ function App() {
         isOpen={isAboutOpen}
         onClose={() => setIsAboutOpen(false)}
       />
+
+      {/* Vercel Web Analytics */}
+      <Analytics />
     </>
   );
 }
