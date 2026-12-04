@@ -12,11 +12,13 @@ import SubjectPickerModal from './components/modals/SubjectPickerModal';
 import SettingsModal from './components/modals/SettingsModal';
 import PerformanceModal from './components/modals/PerformanceModal';
 import AboutModal from './components/modals/AboutModal';
+import AuthPage from './features/auth/AuthPage';
 import { Analytics } from '@vercel/analytics/react';
 
 import { getStorage, setStorage } from './utils/storage';
 import { getStoredTheme, setStoredTheme, applyTheme } from './lib/theme';
 import { callLLM } from './lib/api/llm';
+import { supabase, isSupabaseConfigured } from './lib/supabase';
 import {
   getSubject,
   findTopicContext,
@@ -62,6 +64,74 @@ const DEFAULT_SEED_PROGRESS = {
 };
 
 function App() {
+  // Authentication State
+  const [authUser, setAuthUser] = useState(() => {
+    const remembered = getStorage('learnly_auth_user', null);
+    if (remembered && typeof remembered === 'object') return remembered;
+    try {
+      const session = sessionStorage.getItem('learnly_auth_user');
+      return session ? JSON.parse(session) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const handleAuthSuccess = (user) => {
+    setAuthUser(user);
+    if (user.rememberMe) {
+      setStorage('learnly_auth_user', user);
+    } else {
+      try {
+        sessionStorage.setItem('learnly_auth_user', JSON.stringify(user));
+      } catch {
+        // ignore storage errors
+      }
+    }
+    if (user.name) {
+      setProfile(prev => ({
+        ...prev,
+        student_name: user.name
+      }));
+    }
+  };
+
+  const handleLogout = async () => {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    }
+    setAuthUser(null);
+    try {
+      localStorage.removeItem('learnly_auth_user');
+      sessionStorage.removeItem('learnly_auth_user');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        const u = session.user;
+        const name = u.user_metadata?.full_name || u.email?.split('@')[0] || 'Student';
+        setAuthUser({ id: u.id, name, email: u.email, provider: 'supabase', rememberMe: true });
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        const u = session.user;
+        const name = u.user_metadata?.full_name || u.email?.split('@')[0] || 'Student';
+        setAuthUser({ id: u.id, name, email: u.email, provider: 'supabase', rememberMe: true });
+      } else {
+        setAuthUser(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
   // LLM Configuration with environment variable fallback
   const [llmConfig, setLlmConfig] = useState(() => {
     const saved = getStorage('learnly_llm_config', null) || getStorage('ai_tutor_llm_config', null);
@@ -400,6 +470,15 @@ function App() {
     }
   };
 
+  if (!authUser) {
+    return (
+      <>
+        <AuthPage onAuthSuccess={handleAuthSuccess} />
+        <Analytics />
+      </>
+    );
+  }
+
   return (
     <>
       <AppShell
@@ -440,6 +519,7 @@ function App() {
             onOpenPerformance={() => setIsPerformanceOpen(true)}
             onOpenAbout={() => setIsAboutOpen(true)}
             onResetChat={handleResetChat}
+            onLogout={handleLogout}
           />
         }
         mobileNav={

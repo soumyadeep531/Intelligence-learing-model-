@@ -7,12 +7,14 @@ import {
   TrendingUp,
   Info,
   RotateCcw,
-  BookOpen
+  BookOpen,
+  LogOut
 } from 'lucide-react';
 import Breadcrumb from '../common/Breadcrumb';
 import SegmentedControl from '../common/SegmentedControl';
 import DifficultySelector from '../common/DifficultySelector';
 import ThemeToggle from '../common/ThemeToggle';
+import ReadAloudControl from '../common/ReadAloudControl';
 
 const AppHeader = ({
   subjectName = 'Mathematics',
@@ -32,7 +34,8 @@ const AppHeader = ({
   onOpenSettings,
   onOpenPerformance,
   onOpenAbout,
-  onResetChat
+  onResetChat,
+  onLogout
 }) => {
   const [isOverflowOpen, setIsOverflowOpen] = useState(false);
   const overflowRef = useRef(null);
@@ -108,6 +111,12 @@ const AppHeader = ({
           <PanelRight size={15} />
           <span className="hidden xl:inline">Reference</span>
         </button>
+
+        {/* Read Aloud Speaker + Language Selector */}
+        <ReadAloudControl
+          activeMode={activeMode}
+          topicName={topicName}
+        />
 
         {/* Theme Toggle (System / Light / Dark) */}
         <ThemeToggle
@@ -194,6 +203,19 @@ const AppHeader = ({
                 <RotateCcw size={14} />
                 <span>Reset Conversation</span>
               </button>
+
+              {onLogout && (
+                <button
+                  onClick={() => {
+                    setIsOverflowOpen(false);
+                    onLogout();
+                  }}
+                  className="w-full text-left px-3.5 py-2 flex items-center gap-2.5 text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors text-[12px]"
+                >
+                  <LogOut size={14} />
+                  <span>Logout</span>
+                </button>
+              )}
             </div>
           )}
         </div>

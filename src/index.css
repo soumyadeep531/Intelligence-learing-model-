@@ -9,28 +9,28 @@
 html:not(.dark) {
   color-scheme: light;
 
-  /* Palette - Light Theme */
-  --bg: #FFFFFF;
-  --bg-color: #FFFFFF;
-  --surface: #F7F8FA;
-  --surface-hover: #F0F2F5;
-  --surface-active: #EAECEF;
+  /* Palette - Light Theme (Refined Modern SaaS) */
+  --bg: #F8FAFC;
+  --bg-color: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-hover: #F1F5F9;
+  --surface-active: #E2E8F0;
   --panel-bg: #FFFFFF;
-  --border: #E5E7EB;
-  --panel-border: #E5E7EB;
+  --border: #E2E8F0;
+  --panel-border: #E2E8F0;
   --card-bg: #FFFFFF;
-  --card-surface: #F7F8FA;
+  --card-surface: #F8FAFC;
 
-  --text: #111827;
-  --text-main: #111827;
-  --muted: #6B7280;
-  --text-muted: #6B7280;
-  --text-subtle: #9CA3AF;
+  --text: #0F172A;
+  --text-main: #0F172A;
+  --muted: #64748B;
+  --text-muted: #64748B;
+  --text-subtle: #94A3B8;
 
-  --accent: #4F46E5;
-  --accent-hover: #4338CA;
-  --accent-subtle: rgba(79, 70, 229, 0.08);
-  --accent-border: rgba(79, 70, 229, 0.22);
+  --accent: #6366F1;
+  --accent-hover: #4F46E5;
+  --accent-subtle: rgba(99, 102, 241, 0.09);
+  --accent-border: rgba(99, 102, 241, 0.25);
   --accent-text: #4F46E5;
 
   --success: #16A34A;
@@ -64,23 +64,23 @@ html:not(.dark) {
 html.dark {
   color-scheme: dark;
 
-  /* Palette - Dark Theme (#0F1115 Background) */
-  --bg: #0F1115;
-  --bg-color: #0F1115;
-  --surface: #171A21;
-  --surface-hover: #1E222B;
-  --surface-active: #252A36;
-  --panel-bg: #12141A;
-  --border: #262B36;
-  --panel-border: #262B36;
-  --card-bg: #171A21;
-  --card-surface: #1B1E27;
+  /* Palette - Dark Theme (Refined Obsidian Slate) */
+  --bg: #0B0E14;
+  --bg-color: #0B0E14;
+  --surface: #131722;
+  --surface-hover: #1A202E;
+  --surface-active: #22293A;
+  --panel-bg: #10141D;
+  --border: #232A3B;
+  --panel-border: #232A3B;
+  --card-bg: #131722;
+  --card-surface: #171C28;
 
-  --text: #E8EAF0;
-  --text-main: #E8EAF0;
-  --muted: #8B93A3;
-  --text-muted: #8B93A3;
-  --text-subtle: #636A7A;
+  --text: #F1F5F9;
+  --text-main: #F1F5F9;
+  --muted: #94A3B8;
+  --text-muted: #94A3B8;
+  --text-subtle: #64748B;
 
   --accent: #818CF8;
   --accent-hover: #A5B4FC;
